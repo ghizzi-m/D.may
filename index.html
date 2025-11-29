@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرات سكراتش - ابتدائية الجرادية الأولى</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* لوحة ألوان عصرية وناعمة */
+            --bg-gradient: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%);
+            --primary-btn: linear-gradient(to right, #da22ff 0%, #9733ee 51%, #da22ff 100%);
+            --success-btn: linear-gradient(to right, #11998e 0%, #38ef7d 51%, #11998e 100%);
+            --error-btn: linear-gradient(to right, #eb3349 0%, #f45c43 51%, #eb3349 100%);
+            --text-dark: #2d3436;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            background: var(--bg-gradient);
+            margin: 0; padding: 0;
+            color: var(--text-dark);
+            text-align: center;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- الشريط العلوي --- */
+        .top-bar {
+            width: 100%; background: rgba(255, 255, 255, 0.95);
+            padding: 10px 0; position: fixed; top: 0; left: 0; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: none;
+            font-size: 1.2rem; color: #6c5ce7; backdrop-filter: blur(5px);
+        }
+        .score-badge {
+            background: #ffeaa7; padding: 5px 25px; border-radius: 50px;
+            border: 2px solid #fdcb6e; margin-right: 15px; color: #2d3436;
+        }
+
+        /* --- الحاويات --- */
+        .screen { 
+            display: none; width: 100%; padding-top: 90px; padding-bottom: 40px;
+            flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; box-sizing: border-box;
+        }
+        .active { display: flex; }
+
+        .card {
+            background: var(--card-bg); padding: 40px; border-radius: 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1); width: 90%; max-width: 950px;
+            border: 6px solid #fff; position: relative;
+            display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;
+        }
+
+        h1 { color: #e84393; font-size: 2.8rem; margin-bottom: 15px; font-weight: 900; }
+        
+        .instruction {
+            color: #0984e3; font-size: 1.5rem; font-weight: 800; margin-bottom: 30px;
+            background: #e0f7fa; padding: 12px 35px; border-radius: 20px;
+            display: inline-block; border: 2px dashed #4dd0e1;
+        }
+
+        /* --- الصفحة الأولى (تعديل 1: لون أسود غامق) --- */
+        #screen-login h1 { font-size: 3.5rem; margin-bottom: 20px; }
+        #screen-login p { 
+            font-size: 2.2rem; margin-bottom: 40px; 
+            color: #000000; font-weight: 900; /* طلبك: أسود غامق */
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+        }
+        
+        .input-group { margin: 12px 0; width: 100%; max-width: 500px; }
+        .login-input {
+            width: 100%; padding: 15px 25px; margin: 8px 0;
+            border: 3px solid #dfe6e9; border-radius: 50px;
+            font-size: 1.3rem; text-align: center; font-family: 'Cairo'; font-weight: 700;
+            outline: none; background: #fdfdfd; transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .login-input:focus { border-color: #a29bfe; background: #fff; transform: scale(1.02); }
+
+        /* --- الأزرار الحديثة (تعديل 3: ستايل جديد) --- */
+        /* زر عام */
+        .btn {
+            margin-top: 30px; padding: 15px 45px; text-align: center;
+            text-transform: uppercase; transition: 0.5s;
+            background-size: 200% auto; color: white;
+            box-shadow: 0 0 20px #eee; border-radius: 50px; border: none;
+            font-family: 'Cairo'; font-weight: 900; font-size: 1.5rem;
+            cursor: pointer; display: block;
+            background-image: var(--primary-btn);
+        }
+        .btn:hover { background-position: right center; color: #fff; text-decoration: none; transform: translateY(-3px); }
+        .btn:active { transform: scale(0.95); }
+
+        /* أزرار الصح والخطأ */
+        .tf-container { display: flex; gap: 30px; justify-content: center; margin-top: 30px; width: 100%; flex-wrap: wrap; }
+        .tf-btn {
+            flex: 1; max-width: 250px; height: 90px;
+            border-radius: 20px; border: none; color: white;
+            font-family: 'Cairo'; font-weight: 900; font-size: 1.8rem;
+            cursor: pointer; transition: 0.5s; background-size: 200% auto;
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-true { background-image: var(--success-btn); }
+        .btn-true:hover { background-position: right center; transform: translateY(-3px); }
+        
+        .btn-false { background-image: var(--error-btn); }
+        .btn-false:hover { background-position: right center; transform: translateY(-3px); }
+
+
+        /* --- باقي التنسيقات --- */
+        .feedback { 
+            min-height: 50px; font-weight: 900; font-size: 1.5rem; 
+            margin-top: 25px; padding: 10px; border-radius: 15px; line-height: 1.4;
+        }
+
+        .school-footer {
+            display: flex; justify-content: center; align-items: center;
+            gap: 15px; flex-wrap: wrap; margin-top: 30px; width: 95%;
+        }
+        .info-badge {
+            background: rgba(255,255,255,0.95); border: 2px solid #b2bec3;
+            padding: 8px 20px; border-radius: 15px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.95rem; color: #2d3436; font-weight: 800;
+        }
+
+        /* المزاوجة */
+        .match-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; width: 100%; }
+        .col { width: 45%; min-width: 300px; }
+        .block-item, .desc-item {
+            padding: 15px; margin: 12px 0; border-radius: 15px; 
+            cursor: pointer; font-size: 1.2rem; font-weight: 700; transition: transform 0.2s;
+        }
+        .block-item { background: #74b9ff; color: white; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .desc-item { background: #fff; color: #636e72; border: 2px dashed #b2bec3; }
+        .block-item:hover, .desc-item:hover { transform: scale(1.02); }
+        .selected { transform: scale(1.05); border-color: #fdcb6e; box-shadow: 0 0 15px #ffeaa7; z-index: 5; }
+        .matched { opacity: 0.5; pointer-events: none; background: #dfe6e9; border: none; color: #888; }
+
+        /* الخريطة والصاروخ */
+        .side-by-side-layout { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; width: 100%; }
+        .side-visual { flex: 2; min-width: 350px; display: flex; justify-content: center; }
+        .side-content { flex: 1; min-width: 300px; text-align: center; }
+        .instruction-bubble {
+            background: #e0f7fa; color: #0984e3; padding: 20px; border-radius: 20px;
+            border: 3px dashed #4dd0e1; font-size: 1.6rem; font-weight: 900; margin-bottom: 20px; display: inline-block;
+        }
+        .coord-input {
+            padding: 12px; border: 3px solid #dfe6e9; border-radius: 12px; font-size: 1.4rem;
+            text-align: center; font-family: 'Cairo'; font-weight: 700; width: 80px; outline: none;
+        }
+        .coord-input:focus { border-color: #6c5ce7; background: #fff; }
+        
+        .coord-box-container {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            direction: ltr; font-weight: 900; font-size: 1.5rem; color: #2d3436; margin-bottom: 10px;
+        }
+
+        .rocket-area {
+            position: relative; width: 420px; height: 420px; background: white; border: 5px solid #2d3436;
+            margin: 0 auto; border-radius: 25px;
+            background-image: linear-gradient(#eee 1px, transparent 1px), linear-gradient(90deg, #eee 1px, transparent 1px);
+            background-size: 21px 21px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .axis-x { position: absolute; top: 50%; width: 100%; height: 3px; background: #ff7675; }
+        .axis-y { position: absolute; left: 50%; height: 100%; width: 3px; background: #74b9ff; }
+        .obj { position: absolute; font-size: 36px; transform: translate(-50%, -50%); transition: all 1s ease-in-out; z-index: 10; }
+        .grid-num { position: absolute; font-size: 11px; color: #b2bec3; font-weight: 900; }
+
+        /* --- تصميم الشهادة (تعديل 2: جملة التعزيز والمكان) --- */
+        #cert-screen { display: none; background: #fff; width: 100%; min-height: 100vh; position: absolute; top: 0; left: 0; z-index: 2000; }
+        .cert-center-wrapper { display: flex; justify-content: center; align-items: center; min-height: 90vh; padding: 20px; }
+        
+        .cert-container {
+            width: 210mm; max-width: 100%; background: #fff; position: relative;
+            padding: 40px; box-sizing: border-box; text-align: center;
+            border: 15px double #6c5ce7; border-radius: 10px;
+            background-image: radial-gradient(#f0f2f5 2px, transparent 2px); background-size: 30px 30px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        .cert-header-text { font-size: 3.5rem; color: #6c5ce7; font-weight: 900; margin-top: 20px; }
+        .cert-sub-text { font-size: 1.8rem; color: #636e72; margin-top: 10px; margin-bottom: 20px; }
+        .student-name { 
+            font-size: 4rem; color: #e84393; font-weight: 900; margin: 15px auto;
+            border-bottom: 5px solid #dfe6e9; display: inline-block; padding: 0 50px; line-height: 1.4;
+        }
+        .cert-details { font-size: 1.8rem; color: #2d3436; margin: 8px 0; font-weight: 700; }
+        .cert-score-box {
+            font-size: 3rem; color: #00b894; font-weight: 900; margin: 15px 0;
+            border: 3px dashed #00b894; padding: 5px 30px; border-radius: 20px; display: inline-block;
+        }
+
+        /* صندوق التعزيز (المستطيل المنقط الملون) */
+        .cert-quote-box { 
+            font-size: 1.5rem; color: #d63031; margin: 20px auto; padding: 20px;
+            width: 85%; background: #fff0f6; /* خلفية ملونة */
+            border: 4px dotted #e84393; /* حدود منقطة ملونة */
+            border-radius: 20px; font-weight: 800; line-height: 1.6;
+        }
+        
+        /* تذييل الشهادة النهائي */
+        .cert-final-footer {
+            margin-top: 30px; margin-bottom: 30px; padding: 0 40px;
+            display: flex; justify-content: space-between; align-items: flex-end;
+            width: 100%; box-sizing: border-box;
+        }
+        
+        .footer-right { text-align: right; font-size: 1.3rem; color: #2d3436; font-weight: 700; }
+        .footer-left { text-align: left; }
+        .teacher-label { font-size: 1.2rem; color: #636e72; margin-bottom: 5px; }
+        .teacher-signature { font-size: 1.8rem; color: #6c5ce7; font-weight: 900; font-family: 'Cairo'; border-bottom: 2px solid #a29bfe; }
+
+        /* --- إعدادات الطباعة الدقيقة --- */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: white; }
+            body * { visibility: hidden; }
+            
+            #cert-screen, #cert-screen * { visibility: visible; }
+            
+            #cert-screen {
+                position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+                display: flex !important; justify-content: center; align-items: center;
+                background: white; padding: 0; margin: 0; z-index: 9999;
+            }
+            .cert-center-wrapper { width: 100%; height: 100%; padding: 0; display: block; }
+            
+            .cert-container {
+                /* تحجيم دقيق لـ A4 */
+                transform: scale(0.95); transform-origin: center top;
+                width: 210mm; height: 290mm; margin: 0 auto; 
+                border: 8px double #6c5ce7; box-shadow: none;
+                
+                display: flex; flex-direction: column; justify-content: space-between;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            
+            .cert-final-footer { visibility: visible !important; display: flex !important; margin-bottom: 20mm; }
+            .school-footer, .no-print, .top-bar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar" id="topBar">
+        <span style="float: right; margin-right: 30px; color: #2d3436;">الطالبة: <span id="dispName" style="color:#e84393;"></span> (<span id="dispGrade"></span>)</span>
+        <span class="score-badge">النقاط: <span id="dispScore">0</span> / 15</span>
+    </div>
+
+    <div id="screen-login" class="screen active">
+        <div class="card" style="max-width: 700px;">
+            <h1>🌸 مغامرات سكراتش 🌸</h1>
+            <p>أهلاً بكِ في لعبة عالم إحداثيات سكراتش</p>
+            
+            <div class="input-group"><input type="text" id="pName" class="login-input" placeholder="اسم الطالبة الثلاثي"></div>
+            <div class="input-group"><input type="text" id="pGrade" class="login-input" placeholder="الصف (مثلاً: السادس 2)"></div>
+            
+            <button class="btn" onclick="startGame()">ابدأ التحدي 🚀</button>
+        </div>
+        <div class="school-footer">
+            <div class="info-badge"><i>🎨</i> إعداد وتصميم: د. ميمونة محمد مدخلي</div>
+            <div class="info-badge"><i>🏫</i> ابتدائية الجرادية الأولى</div>
+            <div class="info-badge"><i>👑</i> قائدة المدرسة: أ. أماني عمرين عريشي</div>
+        </div>
+    </div>
+
+    <div id="screen-tf" class="screen">
+        <div class="card">
+            <h1>المرحلة 1: صح أم خطأ؟</h1>
+            <div class="instruction">اقرئي العبارة جيداً ثم اختاري الإجابة</div>
+            
+            <h2 id="tf-text" style="font-size: 2.2rem; color: #2d3436; margin: 30px 0; min-height: 80px;">السؤال...</h2>
+            
+            <div class="tf-container">
+                <button class="tf-btn btn-true" onclick="ansTF(true)"><span>✅</span> صحيحة</button>
+                <button class="tf-btn btn-false" onclick="ansTF(false)"><span>❌</span> خاطئة</button>
+            </div>
+            
+            <div id="tf-fb" class="feedback"></div>
+        </div>
+        <div class="school-footer">
+            <div class="info-badge"><i>🎨</i> إعداد وتصميم: د. ميمونة محمد مدخلي</div>
+            <div class="info-badge"><i>🏫</i> ابتدائية الجرادية الأولى</div>
+            <div class="info-badge"><i>👑</i> قائدة المدرسة: أ. أماني عمرين عريشي</div>
+        </div>
+    </div>
+
+    <div id="screen-match" class="screen">
+        <div class="card">
+            <h1>المرحلة 2: لُعبة التوصيل</h1>
+            <div class="instruction">صلي اللبنة البرمجية بوظيفتها الصحيحة</div>
+            <div class="match-container">
+                <div class="col" id="col-blocks"></div>
+                <div class="col" id="col-descs"></div>
+            </div>
+            <div id="match-fb" class="feedback"></div>
+        </div>
+        <div class="school-footer">
+            <div class="info-badge"><i>🎨</i> إعداد وتصميم: د. ميمونة محمد مدخلي</div>
+            <div class="info-badge"><i>🏫</i> ابتدائية الجرادية الأولى</div>
+            <div class="info-badge"><i>👑</i> قائدة المدرسة: أ. أماني عمرين عريشي</div>
+        </div>
+    </div>
+
+    <div id="screen-map" class="screen">
+        <div class="card">
+            <h1>المرحلة 3: المكتشفة الذكية</h1>
+            <div class="side-by-side-layout">
+                <div class="side-content">
+                     <div class="instruction-bubble" id="map-q">أين يقع ...؟</div>
+                     <div class="coord-box-container">
+                        ( <input type="number" id="mapX" class="coord-input" placeholder="X"> , 
+                          <input type="number" id="mapY" class="coord-input" placeholder="Y"> )
+                    </div>
+                    <button class="btn" onclick="checkMap()">تحقق ✨</button>
+                    <div id="map-fb" class="feedback"></div>
+                </div>
+                <div class="side-visual">
+                    <div style="border: 5px solid #eee; border-radius: 20px; display:inline-block; overflow:hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <img src="map.png" alt="الخريطة" style="max-height: 400px; max-width: 100%; display:block;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="school-footer">
+            <div class="info-badge"><i>🎨</i> إعداد وتصميم: د. ميمونة محمد مدخلي</div>
+            <div class="info-badge"><i>🏫</i> ابتدائية الجرادية الأولى</div>
+            <div class="info-badge"><i>👑</i> قائدة المدرسة: أ. أماني عمرين عريشي</div>
+        </div>
+    </div>
+
+    <div id="screen-rocket" class="screen">
+        <div class="card">
+            <h1>المرحلة 4: قائدة الصاروخ</h1>
+            <div class="side-by-side-layout">
+                <div class="side-visual">
+                     <div class="rocket-area" id="rocketGrid">
+                        <div class="axis-x"></div>
+                        <div class="axis-y"></div>
+                        <div id="obj-rocket" class="obj">🚀</div>
+                        <div id="obj-target" class="obj">🪐</div>
+                    </div>
+                </div>
+                <div class="side-content">
+                    <div class="instruction-bubble">
+                        اكتبي الإحداثيات<br>
+                        <span id="target-coords" style="color: #d63031; direction: ltr; font-size:1.6rem;"></span>
+                    </div>
+                    <div class="coord-box-container">
+                        ( <input type="number" id="rX" class="coord-input" placeholder="X"> , 
+                          <input type="number" id="rY" class="coord-input" placeholder="Y"> )
+                    </div>
+                    <button class="btn" onclick="launchRocket()">انطلق 🚀</button>
+                    <div id="rocket-fb" class="feedback"></div>
+                </div>
+            </div>
+        </div>
+        <div class="school-footer">
+            <div class="info-badge"><i>🎨</i> إعداد وتصميم: د. ميمونة محمد مدخلي</div>
+            <div class="info-badge"><i>🏫</i> ابتدائية الجرادية الأولى</div>
+            <div class="info-badge"><i>👑</i> قائدة المدرسة: أ. أماني عمرين عريشي</div>
+        </div>
+    </div>
+
+    <div id="cert-screen">
+        <div class="cert-center-wrapper">
+            <div class="cert-container">
+                <div class="corner tl"></div><div class="corner tr"></div>
+                <div class="corner bl"></div><div class="corner br"></div>
+
+                <div>
+                    <div class="cert-header-text">شهادة شكر وتقدير</div>
+                    <div class="cert-sub-text">تتقدم ابتدائية الجرادية الأولى بأجمل التهاني للطالبة المبدعة</div>
+                    
+                    <div id="cert-name" class="student-name">الاسم هنا</div>
+                    
+                    <div class="cert-details">بالصف: <span id="cert-grade" style="color:#6c5ce7; font-weight:900;"></span></div>
+                    <div class="cert-details">لإتمامها مهام الإحداثيات بنجاح وحصولها على درجة:</div>
+                    
+                    <div class="cert-score-box">
+                        <span id="cert-score">0</span> / 15
+                    </div>
+
+                    <div id="cert-msg" class="cert-quote-box">...</div>
+                </div>
+
+                <div class="cert-final-footer">
+                    <div class="footer-right">
+                        التاريخ: <span id="cert-date"></span>
+                    </div>
+                    <div class="footer-left">
+                        <div class="teacher-label">مع تحيات معلمتك:</div>
+                        <div class="teacher-signature">د. ميمونة محمد مدخلي</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-print" style="position: fixed; bottom: 20px; width: 100%; text-align: center;">
+            <button class="btn" onclick="window.print()" style="background:#2d3436; padding: 15px 60px;">🖨 طباعة الشهادة</button>
+            <button class="btn" onclick="location.reload()">🔄 خروج</button>
+        </div>
+    </div>
+
+    <script>
+        // --- البيانات والمنطق ---
+        let score = 0;
+        let pName = "";
+        let pGrade = "";
+
+        const tfData = [
+            { q: "في سكراتش لا توجد لبنة تحرك الكائن إلى موضع عشوائي.", a: false, exp: "خطأ، لأن لبنة (اذهب إلى موضع عشوائي) موجودة في فئة الحركة." },
+            { q: "توجد لبنة (عند ضغط مفتاح المسافة) في فئة لبنات الأحداث.", a: true, exp: "صحيح، هذه اللبنة تستخدم لبدء المقاطع البرمجية عند الضغط على الأزرار." },
+            { q: "نقطة الأصل في المنصة هي (0, 0).", a: true, exp: "صحيح، وهي تقع في منتصف المنصة تماماً." },
+            { q: "المحور الصادي (y) هو المحور الأفقي.", a: false, exp: "خطأ، المحور الصادي (y) هو العمودي، بينما السيني (x) هو الأفقي." }
+        ];
+        let tfIdx = 0;
+
+        const matchData = [
+            { b: "اذهب إلى موضع عشوائي", d: "تنقل الكائن لموقع عشوائي" },
+            { b: "غيّر الموضع س بمقدار -10", d: "تحرك الكائن لليسار" },
+            { b: "غيّر الموضع ص بمقدار 10", d: "تحرك الكائن للأعلى" },
+            { b: "اذهب للموضع س:0 ص:0", d: "تنقل الكائن للمنتصف" }
+        ];
+        let matches = 0;
+        let sBlock = null, sDesc = null;
+
+        const mapData = [
+            { n: "القطة 🐱", x: 3, y: 4, gender: 'f' },
+            { n: "الديك 🐔", x: -5, y: 3, gender: 'm' },
+            { n: "التفاحة 🍎", x: 4, y: -3, gender: 'f' },
+            { n: "البالون 🎈", x: -4, y: -4, gender: 'm' }
+        ];
+        let mapIdx = 0;
+
+        let rTargetX = 0, rTargetY = 0;
+        let rRounds = 0;
+        const maxRRounds = 3;
+
+        // --- الدوال المساعدة ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+        function updateUI() {
+            document.getElementById('dispScore').innerText = score;
+        }
+
+        // --- 1. البداية ---
+        function startGame() {
+            pName = document.getElementById('pName').value;
+            pGrade = document.getElementById('pGrade').value;
+            if(!pName || !pGrade) { alert("لطفاً، اكتبي اسمك وصفك قبل البدء"); return; }
+            document.getElementById('dispName').innerText = pName;
+            document.getElementById('dispGrade').innerText = pGrade;
+            document.getElementById('topBar').style.display = 'block';
+            showScreen('screen-tf');
+            loadTF();
+        }
+
+        // --- 2. صح وخطأ ---
+        function loadTF() {
+            if(tfIdx >= tfData.length) { showScreen('screen-match'); initMatch(); return; }
+            document.getElementById('tf-text').innerText = tfData[tfIdx].q;
+            document.getElementById('tf-fb').innerText = "";
+            document.getElementById('tf-fb').style.background = "none";
+        }
+        function ansTF(ans) {
+            let item = tfData[tfIdx];
+            let fb = document.getElementById('tf-fb');
+            let btns = document.querySelectorAll('.tf-btn');
+            btns.forEach(b => b.disabled = true);
+
+            if(ans === item.a) {
+                score++;
+                fb.innerText = "أحسنتِ! " + item.exp;
+                fb.style.color = "#155724"; fb.style.background = "#d4edda";
+            } else {
+                fb.innerText = "إجابة خاطئة.. " + item.exp;
+                fb.style.color = "#721c24"; fb.style.background = "#f8d7da";
+            }
+            updateUI();
+            tfIdx++;
+            setTimeout(() => { btns.forEach(b => b.disabled = false); loadTF(); }, 3000); 
+        }
+
+        // --- 3. المزاوجة (مع الخصم) ---
+        function initMatch() {
+            let colB = document.getElementById('col-blocks');
+            let colD = document.getElementById('col-descs');
+            let blks = [...matchData].sort(()=>Math.random()-0.5);
+            let dscs = [...matchData].sort(()=>Math.random()-0.5);
+            blks.forEach(i => {
+                let d = document.createElement('div'); d.className = 'block-item'; d.innerText = i.b; d.dataset.v = i.b;
+                d.onclick = () => clkM(d, 'b'); colB.appendChild(d);
+            });
+            dscs.forEach(i => {
+                let d = document.createElement('div'); d.className = 'desc-item'; d.innerText = i.d; d.dataset.v = i.b;
+                d.onclick = () => clkM(d, 'd'); colD.appendChild(d);
+            });
+        }
+        function clkM(el, type) {
+            if(el.classList.contains('matched')) return;
+            if(type === 'b') { if(sBlock) sBlock.classList.remove('selected'); sBlock = el; } 
+            else { if(sDesc) sDesc.classList.remove('selected'); sDesc = el; }
+            el.classList.add('selected');
+            if(sBlock && sDesc) {
+                let fb = document.getElementById('match-fb');
+                if(sBlock.dataset.v === sDesc.dataset.v) {
+                    sBlock.classList.add('matched'); sDesc.classList.add('matched');
+                    sBlock.classList.remove('selected'); sDesc.classList.remove('selected');
+                    sBlock = null; sDesc = null; matches++; score++;
+                    fb.innerText = "توصيل صحيح! 👏"; fb.style.color = "#00b894";
+                    if(matches === matchData.length) setTimeout(() => { showScreen('screen-map'); loadMap(); }, 2000);
+                } else {
+                    if(score > 0) score--;
+                    fb.innerText = "غير صحيح! خصم درجة.. حاولي مجدداً"; fb.style.color = "#d63031";
+                    setTimeout(()=>{ 
+                        if(sBlock) sBlock.classList.remove('selected'); 
+                        if(sDesc) sDesc.classList.remove('selected'); 
+                        sBlock=null; sDesc=null; fb.innerText=""; 
+                    }, 1000);
+                }
+                updateUI();
+            }
+        }
+
+        // --- 4. الخريطة ---
+        function loadMap() {
+            if(mapIdx >= mapData.length) { showScreen('screen-rocket'); initRocket(); return; }
+            let item = mapData[mapIdx];
+            let prefix = (item.gender === 'm') ? "يقع" : "تقع";
+            document.getElementById('map-q').innerText = `أين ${prefix} ${item.n} ؟`;
+            document.getElementById('mapX').value = '';
+            document.getElementById('mapY').value = '';
+            document.getElementById('map-fb').innerText = '';
+        }
+        function checkMap() {
+            let x = parseInt(document.getElementById('mapX').value);
+            let y = parseInt(document.getElementById('mapY').value);
+            let t = mapData[mapIdx];
+            let fb = document.getElementById('map-fb');
+            if(x === t.x && y === t.y) {
+                score++;
+                fb.innerText = "أحسنتِ! إجابة دقيقة 🎯"; fb.style.color = "#00b894";
+            } else {
+                fb.innerText = `خطأ.. الصحيح هو (${t.x}, ${t.y})`; fb.style.color = "#d63031";
+            }
+            updateUI(); mapIdx++; setTimeout(loadMap, 2500);
+        }
+
+        // --- 5. الصاروخ ---
+        function initRocket() {
+            let g = document.getElementById('rocketGrid');
+            const c=200, u=20;
+            for(let i=-10; i<=10; i++) {
+                if(i===0) continue;
+                let nx = document.createElement('div'); nx.className='grid-num'; nx.innerText=i;
+                nx.style.left=(c+i*u - 5)+'px'; nx.style.top=(c+5)+'px'; g.appendChild(nx);
+                let ny = document.createElement('div'); ny.className='grid-num'; ny.innerText=i;
+                ny.style.top=(c-i*u - 5)+'px'; ny.style.left=(c+5)+'px'; g.appendChild(ny);
+            }
+            nextRocket();
+        }
+        function nextRocket() {
+            if(rRounds >= maxRRounds) { genCert(); return; }
+            do { rTargetX = Math.floor(Math.random()*19)-9; rTargetY = Math.floor(Math.random()*19)-9; } while(rTargetX===0 && rTargetY===0);
+            let tObj = document.getElementById('obj-target');
+            tObj.style.left = (200 + rTargetX*20)+'px'; tObj.style.top = (200 - rTargetY*20)+'px';
+            let rObj = document.getElementById('obj-rocket');
+            rObj.style.left = '200px'; rObj.style.top='200px'; rObj.style.transform = 'translate(-50%, -50%)';
+            document.getElementById('target-coords').innerText = `(${rTargetX}, ${rTargetY})`;
+            document.getElementById('rX').value = ''; document.getElementById('rY').value = '';
+            document.getElementById('rocket-fb').innerText = '';
+        }
+        function launchRocket() {
+            let x = parseInt(document.getElementById('rX').value);
+            let y = parseInt(document.getElementById('rY').value);
+            let rObj = document.getElementById('obj-rocket');
+            let fb = document.getElementById('rocket-fb');
+            if(isNaN(x) || isNaN(y)) { fb.innerText = "اكتبي الأرقام أولاً!"; fb.style.color="#e17055"; return; }
+            rObj.style.left = (200 + x*20)+'px'; rObj.style.top = (200 - y*20)+'px';
+            rObj.style.transform = 'translate(-50%, -50%) rotate(-45deg)';
+            setTimeout(() => {
+                if(x === rTargetX && y === rTargetY) {
+                    score++; fb.innerText = "إصابة رائعة! لقد وصلتِ للهدف 🚀"; fb.style.color = "#00b894";
+                } else {
+                    fb.innerText = "الإحداثيات غير صحيحة، حاولنا الذهاب لنقطة أخرى.."; fb.style.color = "#d63031";
+                }
+                updateUI(); rRounds++; setTimeout(nextRocket, 2500);
+            }, 1000);
+        }
+
+        // --- 6. الشهادة ---
+        function genCert() {
+            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+            document.getElementById('topBar').style.display = 'none';
+            document.getElementById('cert-screen').style.display = 'block';
+            document.getElementById('cert-name').innerText = pName;
+            document.getElementById('cert-grade').innerText = pGrade;
+            document.getElementById('cert-score').innerText = score;
+            document.getElementById('cert-date').innerText = new Date().toLocaleDateString('ar-SA');
+            let msg = "";
+            if(score === 15) { msg = "مبارك لكِ هذا التفوق الباهر! لقد أثبتِ أنكِ مبرمجة صغيرة ذات مستقبل مشرق."; } 
+            else if(score >= 12) { msg = "أداء رائع ومتميز! لديكِ مهارات قوية في تحديد الإحداثيات، وبقليل من الممارسة ستصلين للقمة."; } 
+            else { msg = "محاولة جيدة وشجاعة! البدايات دائماً تحتاج لتدريب، وأنتِ قادرة على التميز في المرات القادمة."; }
+            document.getElementById('cert-msg').innerText = msg;
+        }
+    </script>
+</body>
+</html>
